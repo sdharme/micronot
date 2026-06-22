@@ -8,8 +8,8 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
 
   if (hf_message_has_field_indicator(msg)) {
     indicator_free_str(sctx->display, &target->ind);
-    if (!indicator_init_str(sctx->display, &sctx->config, &target->ind,
-                            hf_message_get_field_indicator(msg)))
+    if (!indicator_init_str(sctx->display, &sctx->config, &sctx->indicators,
+                            &target->ind, hf_message_get_field_indicator(msg)))
       return false;
   }
 
@@ -74,7 +74,7 @@ static NotificationNode *_create_notification_node(ServerCtx *sctx,
   not->txt_font = sctx->txt_font;
   not->txt_color = &sctx->txt_color;
   not->ind.color = &sctx->ind_color;
-  not->timeout = sctx->config.timeout;
+  not->timeout = sctx->config.global.timeout;
   not->state = UNOT_NEED_INIT;
 
   return node;

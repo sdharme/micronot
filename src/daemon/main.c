@@ -8,21 +8,6 @@ int main() {
 
   ServerCtx sctx = {0};
 
-  // Default config:
-  sctx.config = (Config){.origin = UNOT_ORIGIN_BOTTOM_RIGHT,
-                         .x_padding = 2,
-                         .y_padding = 2,
-                         .spacing = 2,
-                         .border_size = 2,
-                         .gap_size = 5,
-                         .indicator_size = 10.0,
-                         .timeout = 5,
-                         .font = "monospace:size=9",
-                         .bg_color = 0x000000,
-                         .text_color = 0xFFFFFF,
-                         .indicator_color = 0xFFFFFF,
-                         .border_color = 0xFFFFFF};
-
   pthread_mutex_init(&sctx.nlist_lock, NULL);
   pthread_cond_init(&sctx.nlist_empty, NULL);
   pthread_cond_init(&sctx.notif_open, NULL);
@@ -30,13 +15,20 @@ int main() {
   setlocale(LC_ALL, "en_US.utf8");
   sctx.display = XOpenDisplay(NULL);
 
-  config_load(&sctx.config, "../unotrc");
+  xini_context xc = xini_context_init("../unotrc", &sctx);
+  xini_config_init(&sctx.config);
+  if (!xini_config_parse(&xc, &sctx.config)) {
+    fprintf(stderr, "[unotd:config] ERROR: error while parsing '%s'\n",
+            xc.filepath);
+    exit(1);
+  }
 
   sctx.txt_font = XftFontOpenName(sctx.display, DefaultScreen(sctx.display),
-                                  sctx.config.font);
+                                  sctx.config.global.font);
 
-  utils_allocate_color(sctx.display, sctx.config.text_color, &sctx.txt_color);
-  utils_allocate_color(sctx.display, sctx.config.indicator_color,
+  utils_allocate_color(sctx.display, sctx.config.global.text_color,
+                       &sctx.txt_color);
+  utils_allocate_color(sctx.display, sctx.config.global.indicator_color,
                        &sctx.ind_color);
 
   server_init(&sctx);

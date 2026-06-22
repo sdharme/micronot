@@ -80,8 +80,8 @@ void utils_deallocate_color(Display *dpy, XftColor *color) {
 
 void _utils_calculate_notification_layout_woi(Display *dpy, Config *config,
                                               Notification *target) {
-  int x_padding = config->x_padding;
-  int y_padding = config->y_padding;
+  int x_padding = config->global.x_padding;
+  int y_padding = config->global.y_padding;
 
   XftFont *txt_font = target->txt_font;
   int txt_descent = txt_font->descent;
@@ -100,9 +100,9 @@ void _utils_calculate_notification_layout_woi(Display *dpy, Config *config,
 
 void _utils_calculate_notification_layout_ind(Display *dpy, Config *config,
                                               Notification *target) {
-  int x_padding = config->x_padding;
-  int y_padding = config->y_padding;
-  int spacing = config->spacing;
+  int x_padding = config->global.x_padding;
+  int y_padding = config->global.y_padding;
+  int spacing = config->global.spacing;
 
   XftFont *ind_font = target->ind.font;
   XftFont *txt_font = target->txt_font;
@@ -138,7 +138,8 @@ void _utils_calculate_notification_layout_ind(Display *dpy, Config *config,
   target->ind.y = y_padding + (content_h - ind_max_height) / 2 + ind_max_y;
 
   target->txt_x = x_padding + spacing + ind_max_width;
-  target->txt_y = y_padding + (content_h - txt_height) / 2 + (txt_height - txt_descent);
+  target->txt_y =
+      y_padding + (content_h - txt_height) / 2 + (txt_height - txt_descent);
 
   target->win_w = x_padding * 2 + ind_max_width + spacing + extents.xOff;
   target->win_h = content_h + y_padding * 2;
@@ -157,22 +158,22 @@ void utils_reposition_notification(Display *dpy, Config *config,
                                    Notification *prev, Notification *target) {
   Screen *screen = DefaultScreenOfDisplay(dpy);
 
-  const u_int16_t bor = config->border_size;
-  const u_int16_t gap = config->gap_size;
-  const u_int16_t x_off = config->x_offset;
-  const u_int16_t y_off = config->y_offset;
+  const u_int16_t bor = config->global.border_size;
+  const u_int16_t gap = config->global.gap_size;
+  const u_int16_t x_off = config->global.x_offset;
+  const u_int16_t y_off = config->global.y_offset;
   const u_int16_t bw = 2 * bor;
 
   /* horizontal placement */
-  if (config->origin == UNOT_ORIGIN_TOP_RIGHT ||
-      config->origin == UNOT_ORIGIN_BOTTOM_RIGHT) {
+  if (config->global.origin == UNOT_ORIGIN_TOP_RIGHT ||
+      config->global.origin == UNOT_ORIGIN_BOTTOM_RIGHT) {
     target->win_x = screen->width - target->win_w - bw - x_off;
   } else {
     target->win_x = x_off;
   }
 
   /* vertical placement */
-  switch (config->origin) {
+  switch (config->global.origin) {
 
   case UNOT_ORIGIN_TOP_RIGHT:
   case UNOT_ORIGIN_TOP_LEFT:
