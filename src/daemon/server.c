@@ -1,5 +1,5 @@
 #include "command.h"
-#include "utils.h"
+#include "notification_helpers.h"
 #include <assert.h>
 #include <poll.h>
 #include <pthread.h>
@@ -274,8 +274,8 @@ void server_update_notifications(ServerCtx *sctx) {
     switch (ncurr->state) {
 
     case UNOT_NEED_INIT:
-      utils_calculate_notification_layout(sctx->display, &sctx->config, ncurr);
-      utils_reposition_notification(sctx->display, &sctx->config, nprev, ncurr);
+      nh_calculate_layout(sctx->display, &sctx->config, ncurr);
+      nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
       notification_open(sctx->display, &sctx->config, ncurr);
       pthread_cond_signal(&sctx->notif_open);
       ncurr->state = UNOT_NEED_UPDATE;
@@ -285,8 +285,8 @@ void server_update_notifications(ServerCtx *sctx) {
       needs_reposition = true;
       [[fallthrough]];
     case UNOT_NEED_REOPEN:
-      utils_calculate_notification_layout(sctx->display, &sctx->config, ncurr);
-      utils_reposition_notification(sctx->display, &sctx->config, nprev, ncurr);
+      nh_calculate_layout(sctx->display, &sctx->config, ncurr);
+      nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
       notification_move_resize(sctx->display, ncurr);
       notification_map(sctx->display, ncurr);
       notification_draw(sctx->display, ncurr);
@@ -296,7 +296,7 @@ void server_update_notifications(ServerCtx *sctx) {
     case UNOT_NEED_UPDATE:
 
       if (needs_reposition) {
-        utils_reposition_notification(sctx->display, &sctx->config, nprev,
+        nh_calculate_position(sctx->display, &sctx->config, nprev,
                                       ncurr);
         notification_move(sctx->display, ncurr);
       }

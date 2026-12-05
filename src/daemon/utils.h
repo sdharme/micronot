@@ -1,7 +1,8 @@
 #ifndef MICRONOT_UTILS_H
 #define MICRONOT_UTILS_H
 
-#include "notification.h"
+#include <X11/Xft/Xft.h>
+#include <stdbool.h>
 #include <assert.h>
 #include <stdint.h>
 
@@ -18,9 +19,4 @@ XftColor *utils_allocate_color(Display *dpy, unsigned long color,
 
 void utils_deallocate_color(Display *dpy, XftColor *color);
 
-void utils_calculate_notification_layout(Display *dpy, Config *config,
-                                         Notification *target);
-
-void utils_reposition_notification(Display *dpy, Config *config,
-                                   Notification *prev, Notification *target);
 #endif
