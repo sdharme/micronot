@@ -46,13 +46,13 @@ typedef struct _Notification {
 
 typedef Window NotificationID;
 
-void notification_open(Display *dpy, Config *config, Notification *notification);
-void notification_map(Display *dpy, Notification *notification);
-void notification_draw(Display *dpy, Notification *notification);
-void notification_move(Display *dpy, Notification *notification);
-void notification_resize(Display *dpy, Notification *notification);
-void notification_move_resize(Display *dpy, Notification *notification);
-bool notification_update(Display *dpy, Notification *notification);
-void notification_free(Display *dpy, Notification *notification);
+void notification_open(Display *dpy, Config *config, Notification *notif);
+void notification_map(Display *dpy, Notification *notif);
+void notification_draw(Display *dpy, Notification *notif);
+void notification_move(Display *dpy, Notification *notif);
+void notification_resize(Display *dpy, Notification *notif);
+void notification_move_resize(Display *dpy, Notification *notif);
+bool notification_update(Display *dpy, Notification *notif);
+void notification_free(Display *dpy, Notification *notif);
 
 #endif

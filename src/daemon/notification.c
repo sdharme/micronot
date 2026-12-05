@@ -3,9 +3,8 @@
 #include <assert.h>
 #include <time.h>
 
-static Window _create_notification_window(Display *dpy, u_int16_t win_x, u_int16_t win_y, u_int16_t win_w,
-                                          u_int16_t win_h, u_int16_t bor_w, unsigned long bg_color,
-                                          unsigned long bor_color) {
+static Window _create_window(Display *dpy, u_int16_t win_x, u_int16_t win_y, u_int16_t win_w, u_int16_t win_h,
+                             u_int16_t bor_w, unsigned long bg_color, unsigned long bor_color) {
 
   Screen *screen = DefaultScreenOfDisplay(dpy);
 
@@ -26,122 +25,118 @@ static Window _create_notification_window(Display *dpy, u_int16_t win_x, u_int16
   return window;
 }
 
-void notification_draw(Display *dpy, Notification *notification) {
+void notification_draw(Display *dpy, Notification *notif) {
 
-  XClearWindow(dpy, notification->window);
+  XClearWindow(dpy, notif->window);
 
-  XftDrawStringUtf8(notification->draw, notification->txt_color, notification->txt_font, notification->txt_x,
-                    notification->txt_y, (FcChar8 *)notification->txt, strlen(notification->txt));
+  XftDrawStringUtf8(notif->draw, notif->txt_color, notif->txt_font, notif->txt_x, notif->txt_y, (FcChar8 *)notif->txt,
+                    strlen(notif->txt));
 
-  if (indicator_exists(&notification->ind)) {
+  if (indicator_exists(&notif->ind)) {
 
-    XftDrawStringUtf8(notification->draw, notification->ind.color, notification->ind.font, notification->ind.x,
-                      notification->ind.y, (FcChar8 *)notification->ind.frame, notification->ind.frame_size);
+    XftDrawStringUtf8(notif->draw, notif->ind.color, notif->ind.font, notif->ind.x, notif->ind.y,
+                      (FcChar8 *)notif->ind.frame, notif->ind.frame_size);
 
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
 
-    unsigned long elapsed_ms = (now.tv_sec - notification->last_time.tv_sec) * 1000 +
-                               (now.tv_nsec - notification->last_time.tv_nsec) / 1000000;
+    unsigned long elapsed_ms =
+        (now.tv_sec - notif->last_time.tv_sec) * 1000 + (now.tv_nsec - notif->last_time.tv_nsec) / 1000000;
 
-    if (elapsed_ms >= notification->ind.ms_per_frame) {
-      indicator_step_frame(&notification->ind);
-      notification->last_time = now;
+    if (elapsed_ms >= notif->ind.ms_per_frame) {
+      indicator_step_frame(&notif->ind);
+      notif->last_time = now;
     }
   }
 }
 
-void notification_open(Display *dpy, Config *config, Notification *notification) {
+void notification_open(Display *dpy, Config *config, Notification *notif) {
 
   assert(notification->txt && "notification_open: text not set");
   assert(notification->txt_font && "notification_open: txt_font not set");
   assert(notification->txt_color && "notification_open: txt_color not set");
 
-  notification->window = _create_notification_window(dpy, notification->win_x, notification->win_y, notification->win_w,
-                                                     notification->win_h, config->global.border_size,
-                                                     config->global.bg_color, config->global.border_color);
+  notif->window = _create_window(dpy, notif->win_x, notif->win_y, notif->win_w, notif->win_h,
+                                 config->global.border_size, config->global.bg_color, config->global.border_color);
 
   int scr_nbr = DefaultScreen(dpy);
 
-  notification->draw =
-      XftDrawCreate(dpy, notification->window, DefaultVisual(dpy, scr_nbr), DefaultColormap(dpy, scr_nbr));
+  notif->draw = XftDrawCreate(dpy, notif->window, DefaultVisual(dpy, scr_nbr), DefaultColormap(dpy, scr_nbr));
 
-  clock_gettime(CLOCK_MONOTONIC, &notification->start_time);
+  clock_gettime(CLOCK_MONOTONIC, &notif->start_time);
 
-  notification_map(dpy, notification);
-  notification_draw(dpy, notification);
+  notification_map(dpy, notif);
+  notification_draw(dpy, notif);
 }
 
-void notification_map(Display *dpy, Notification *notification) { XMapWindow(dpy, notification->window); }
+void notification_map(Display *dpy, Notification *notif) { XMapWindow(dpy, notif->window); }
 
-void notification_move(Display *dpy, Notification *notification) {
+void notification_move(Display *dpy, Notification *notif) {
 
-  XMoveWindow(dpy, notification->window, notification->win_x, notification->win_y);
+  XMoveWindow(dpy, notif->window, notif->win_x, notif->win_y);
 }
 
-void notification_resize(Display *dpy, Notification *notification) {
+void notification_resize(Display *dpy, Notification *notif) {
 
-  XResizeWindow(dpy, notification->window, notification->win_w, notification->win_h);
+  XResizeWindow(dpy, notif->window, notif->win_w, notif->win_h);
 }
 
-void notification_move_resize(Display *dpy, Notification *notification) {
+void notification_move_resize(Display *dpy, Notification *notif) {
 
-  XMoveResizeWindow(dpy, notification->window, notification->win_x, notification->win_y, notification->win_w,
-                    notification->win_h);
+  XMoveResizeWindow(dpy, notif->window, notif->win_x, notif->win_y, notif->win_w, notif->win_h);
 }
 
-void notification_free(Display *dpy, Notification *notification) {
+void notification_free(Display *dpy, Notification *notif) {
 
-  XftDrawDestroy(notification->draw);
-  XDestroyWindow(dpy, notification->window);
+  XftDrawDestroy(notif->draw);
+  XDestroyWindow(dpy, notif->window);
 
-  free(notification->txt);
-  indicator_free_str(dpy, &notification->ind);
+  free(notif->txt);
+  indicator_free_str(dpy, &notif->ind);
 
-  if (notification->custom_txt_font)
-    XftFontClose(dpy, notification->txt_font);
+  if (notif->custom_txt_font)
+    XftFontClose(dpy, notif->txt_font);
 
-  if (notification->custom_txt_color)
-    utils_deallocate_color(dpy, notification->txt_color);
+  if (notif->custom_txt_color)
+    utils_deallocate_color(dpy, notif->txt_color);
 
-  if (notification->ind.custom_color)
-    utils_deallocate_color(dpy, notification->ind.color);
+  if (notif->ind.custom_color)
+    utils_deallocate_color(dpy, notif->ind.color);
 }
 
-bool notification_update(Display *dpy, Notification *notification) {
+bool notification_update(Display *dpy, Notification *notif) {
 
   struct timespec now;
   clock_gettime(CLOCK_MONOTONIC, &now);
-  unsigned long elapsed_ms = (now.tv_sec - notification->start_time.tv_sec) * 1000 +
-                             (now.tv_nsec - notification->start_time.tv_nsec) / 1000000;
+  unsigned long elapsed_ms =
+      (now.tv_sec - notif->start_time.tv_sec) * 1000 + (now.tv_nsec - notif->start_time.tv_nsec) / 1000000;
 
   XEvent e;
-  if (XCheckWindowEvent(dpy, notification->window, ButtonPressMask, &e)) {
+  if (XCheckWindowEvent(dpy, notif->window, ButtonPressMask, &e)) {
     if (e.xbutton.button == Button1) {
-      XUnmapWindow(dpy, notification->window);
+      XUnmapWindow(dpy, notif->window);
       return false;
     }
   }
 
-  if (notification->timeout > 0 && elapsed_ms >= notification->timeout * 1000) {
-    XUnmapWindow(dpy, notification->window);
+  if (notif->timeout > 0 && elapsed_ms >= notif->timeout * 1000) {
+    XUnmapWindow(dpy, notif->window);
     return false;
   }
 
-  if (indicator_exists(&notification->ind) && notification->ind.frame_count > 1) {
+  if (indicator_exists(&notif->ind) && notif->ind.frame_count > 1) {
 
-    elapsed_ms = (now.tv_sec - notification->last_time.tv_sec) * 1000 +
-                 (now.tv_nsec - notification->last_time.tv_nsec) / 1000000;
+    elapsed_ms = (now.tv_sec - notif->last_time.tv_sec) * 1000 + (now.tv_nsec - notif->last_time.tv_nsec) / 1000000;
 
-    if (elapsed_ms >= notification->ind.ms_per_frame) {
+    if (elapsed_ms >= notif->ind.ms_per_frame) {
 
-      XClearArea(dpy, notification->window, 0, 0, notification->txt_x, 0, False);
+      XClearArea(dpy, notif->window, 0, 0, notif->txt_x, 0, False);
 
-      XftDrawStringUtf8(notification->draw, notification->ind.color, notification->ind.font, notification->ind.x,
-                        notification->ind.y, (FcChar8 *)notification->ind.frame, notification->ind.frame_size);
+      XftDrawStringUtf8(notif->draw, notif->ind.color, notif->ind.font, notif->ind.x, notif->ind.y,
+                        (FcChar8 *)notif->ind.frame, notif->ind.frame_size);
 
-      indicator_step_frame(&notification->ind);
-      notification->last_time = now;
+      indicator_step_frame(&notif->ind);
+      notif->last_time = now;
     }
   }
 
