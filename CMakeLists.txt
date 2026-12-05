@@ -23,7 +23,7 @@ add_executable(unotd
     src/daemon/main.c
     src/daemon/config.c
     src/daemon/utils.c
-    src/daemon/nlist.c
+    src/daemon/notification_list.c
     src/daemon/notification.c
     src/daemon/notification_helpers.c
     src/daemon/indicator.c

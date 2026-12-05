@@ -65,7 +65,7 @@ void _calculate_layout_ind(Display *dpy, Config *config, Notification *target) {
   target->win_h = content_h + y_padding * 2;
 }
 
-void nh_calculate_layout(Display *dpy, Config *config, Notification *target) {
+void nhelp_calculate_layout(Display *dpy, Config *config, Notification *target) {
 
   if (indicator_exists(&target->ind))
     _calculate_layout_ind(dpy, config, target);
@@ -73,7 +73,7 @@ void nh_calculate_layout(Display *dpy, Config *config, Notification *target) {
     _calculate_layout_woi(dpy, config, target);
 }
 
-void nh_calculate_position(Display *dpy, Config *config, Notification *prev, Notification *target) {
+void nhelp_calculate_position(Display *dpy, Config *config, Notification *prev, Notification *target) {
 
   Screen *screen = DefaultScreenOfDisplay(dpy);
 

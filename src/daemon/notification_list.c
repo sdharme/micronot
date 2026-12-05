@@ -1,4 +1,4 @@
-#include "nlist.h"
+#include "notification_list.h"
 #include <assert.h>
 
 bool nlist_empty(NotificationList *list) {

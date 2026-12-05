@@ -271,8 +271,8 @@ void server_update_notifications(ServerCtx *sctx) {
     switch (ncurr->state) {
 
     case UNOT_NEED_INIT:
-      nh_calculate_layout(sctx->display, &sctx->config, ncurr);
-      nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
+      nhelp_calculate_layout(sctx->display, &sctx->config, ncurr);
+      nhelp_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
       notification_open(sctx->display, &sctx->config, ncurr);
       pthread_cond_signal(&sctx->notif_open);
       ncurr->state = UNOT_NEED_UPDATE;
@@ -282,8 +282,8 @@ void server_update_notifications(ServerCtx *sctx) {
       needs_reposition = true;
       [[fallthrough]];
     case UNOT_NEED_REOPEN:
-      nh_calculate_layout(sctx->display, &sctx->config, ncurr);
-      nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
+      nhelp_calculate_layout(sctx->display, &sctx->config, ncurr);
+      nhelp_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
       notification_move_resize(sctx->display, ncurr);
       notification_map(sctx->display, ncurr);
       notification_draw(sctx->display, ncurr);
@@ -293,7 +293,7 @@ void server_update_notifications(ServerCtx *sctx) {
     case UNOT_NEED_UPDATE:
 
       if (needs_reposition) {
-        nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
+        nhelp_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
         notification_move(sctx->display, ncurr);
       }
 
