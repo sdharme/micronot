@@ -158,11 +158,11 @@ void utils_reposition_notification(Display *dpy, Config *config,
                                    Notification *prev, Notification *target) {
   Screen *screen = DefaultScreenOfDisplay(dpy);
 
-  const u_int16_t bor = config->global.border_size;
-  const u_int16_t gap = config->global.gap_size;
-  const u_int16_t x_off = config->global.x_offset;
-  const u_int16_t y_off = config->global.y_offset;
-  const u_int16_t bw = 2 * bor;
+  const int bor = config->global.border_size;
+  const int gap = config->global.gap_size;
+  const int x_off = config->global.x_offset;
+  const int y_off = config->global.y_offset;
+  const int bw = 2 * bor;
 
   /* horizontal placement */
   if (config->global.origin == UNOT_ORIGIN_TOP_RIGHT ||
