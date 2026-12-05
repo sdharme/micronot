@@ -63,15 +63,15 @@ static NotificationNode *_create_notification_node(ServerCtx *sctx, ClientID cid
   NotificationNode *node = calloc(1, sizeof(NotificationNode));
   assert(node && "_create_notification_node: malloc failed");
 
-  Notification *not = &node->notification;
-  not->cid = cid;
+  Notification *notif = &node->notification;
+  notif->cid = cid;
 
   /* apply defaults */
-  not->txt_font = sctx->txt_font;
-  not->txt_color = &sctx->txt_color;
-  not->ind.color = &sctx->ind_color;
-  not->timeout = sctx->config.global.timeout;
-  not->state = UNOT_NEED_INIT;
+  notif->txt_font = sctx->txt_font;
+  notif->txt_color = &sctx->txt_color;
+  notif->ind.color = &sctx->ind_color;
+  notif->timeout = sctx->config.global.timeout;
+  notif->state = UNOT_NEED_INIT;
 
   return node;
 }
@@ -124,34 +124,34 @@ void _handle_command_modify(ServerCtx *sctx, ClientID cid, hf_message *msg) {
   if ((node = nlist_find(&sctx->open, &prev, id)) && node->notification.cid == cid) {
 
     // Found in open list
-    Notification *not = &node->notification;
+    Notification *notif = &node->notification;
 
-    if (!_inject_from_msg(not, sctx, msg)) {
+    if (!_inject_from_msg(notif, sctx, msg)) {
       hf_message_set_header(msg, UNOT_H_ERROR);
       pthread_mutex_unlock(&sctx->nlist_lock);
       return;
     }
 
     if (hf_message_has_field_timeout(msg))
-      clock_gettime(CLOCK_MONOTONIC, &not->start_time);
+      clock_gettime(CLOCK_MONOTONIC, &notif->start_time);
 
-    not->state = UNOT_NEED_REDRAW;
+    notif->state = UNOT_NEED_REDRAW;
   }
 
   else if ((node = nlist_find(&sctx->wait, &prev, id)) && node->notification.cid == cid) {
 
     // Found in wait list
-    Notification *not = &node->notification;
+    Notification *notif = &node->notification;
 
-    if (!_inject_from_msg(not, sctx, msg)) {
+    if (!_inject_from_msg(notif, sctx, msg)) {
       hf_message_set_header(msg, UNOT_H_ERROR);
       pthread_mutex_unlock(&sctx->nlist_lock);
       return;
     }
 
-    clock_gettime(CLOCK_MONOTONIC, &not->start_time);
+    clock_gettime(CLOCK_MONOTONIC, &notif->start_time);
 
-    not->state = UNOT_NEED_REOPEN;
+    notif->state = UNOT_NEED_REOPEN;
 
     nlist_unlink(&sctx->wait, prev);
     nlist_append(&sctx->open, node);
