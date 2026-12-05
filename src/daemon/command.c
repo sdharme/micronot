@@ -8,8 +8,8 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
 
   if (hf_message_has_field_indicator(msg)) {
     indicator_free_str(sctx->display, &target->ind);
-    if (!indicator_init_str(sctx->display, &sctx->config, &sctx->indicators, &target->ind,
-                            hf_message_get_field_indicator(msg)))
+    if (!indicator_init_str(sctx->display, &sctx->indicators, &target->ind, hf_message_get_field_indicator(msg),
+                            sctx->config.global.indicator_size))
       return false;
   }
 

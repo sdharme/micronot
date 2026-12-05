@@ -60,7 +60,7 @@ const char *indicator_resolve_name(ConfigIndicators *indicators, const char *nam
   return NULL;
 }
 
-bool indicator_init_str(Display *dpy, Config *config, ConfigIndicators *indicators, Indicator *ind, const char *str) {
+bool indicator_init_str(Display *dpy, ConfigIndicators *indicators, Indicator *ind, const char *str, double size) {
 
   const char *hints = NULL;
 
@@ -124,7 +124,10 @@ bool indicator_init_str(Display *dpy, Config *config, ConfigIndicators *indicato
   ind->ms_per_frame = CLAMP(dpi, 150, 60 * 1000);
   FcPatternDel(pattern, FC_DPI);
 
-  FcPatternAddDouble(pattern, FC_SIZE, config->global.indicator_size);
+  double temp = 0;
+  if (FcPatternGetDouble(pattern, FC_SIZE, 0, &temp) != FcResultMatch)
+    FcPatternAddDouble(pattern, FC_SIZE, size);
+
   FcPatternAddCharSet(pattern, FC_CHARSET, charset);
   FcConfigSubstitute(NULL, pattern, FcMatchPattern);
   FcDefaultSubstitute(pattern);
