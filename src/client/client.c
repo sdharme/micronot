@@ -9,23 +9,15 @@
 #define HF_IMPLEMENTATION
 #include <hf.h>
 
-_Static_assert(sizeof(UnotAttrs) >= sizeof(hf_message),
-               "UnotAttrs not big enough");
+_Static_assert(sizeof(UnotAttrs) >= sizeof(hf_message), "UnotAttrs not big enough");
 
-#define X(String, FlagIdentifier, Type, Name)                                  \
-  void unot_attr_set_##Name(UnotAttrs *attrs, Type value) {                    \
-    hf_message_set_field_##Name((hf_message *)attrs, value);                   \
-  }                                                                            \
-                                                                               \
-  void unot_attr_clear_##Name(UnotAttrs *attrs) {                              \
-    hf_message_clear_field_##Name((hf_message *)attrs);                        \
-  }
+#define X(String, FlagIdentifier, Type, Name)                                                                          \
+  void unot_attr_set_##Name(UnotAttrs *attrs, Type value) { hf_message_set_field_##Name((hf_message *)attrs, value); } \
+  void unot_attr_clear_##Name(UnotAttrs *attrs) { hf_message_clear_field_##Name((hf_message *)attrs); }
 HF_FIELDS
 #undef X
 
-void unot_attr_clear(UnotAttrs *attrs) {
-  hf_message_clear_fields((hf_message *)attrs);
-}
+void unot_attr_clear(UnotAttrs *attrs) { hf_message_clear_fields((hf_message *)attrs); }
 
 UnotConnection unot_connect(const char *host, uint16_t port) {
 
@@ -64,8 +56,7 @@ UnotConnection unot_connect(const char *host, uint16_t port) {
   struct addrinfo *res = NULL;
   int err = getaddrinfo(host, port_str, &hints, &res);
   if (err != 0) {
-    fprintf(stderr, "[unot:client] ERROR: getaddrinfo: %s\n",
-            gai_strerror(err));
+    fprintf(stderr, "[unot:client] ERROR: getaddrinfo: %s\n", gai_strerror(err));
     return -1;
   }
 
@@ -86,15 +77,13 @@ UnotConnection unot_connect(const char *host, uint16_t port) {
 
   if (fd < 0) {
     perror("[unot:client] ERROR: connect (tcp)");
-    fprintf(stderr, "[unot:client] ERROR: could not connect to %s:%u\n", host,
-            port);
+    fprintf(stderr, "[unot:client] ERROR: could not connect to %s:%u\n", host, port);
   }
 
   return fd;
 }
 
-bool _hf_message_send_recv_sync(UnotConnection conn, hf_message *s,
-                                hf_message *r) {
+bool _hf_message_send_recv_sync(UnotConnection conn, hf_message *s, hf_message *r) {
 
   hf_context ctx = {0};
 

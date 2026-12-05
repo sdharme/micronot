@@ -1,15 +1,14 @@
 #include "command.h"
 #include "notification_helpers.h"
+#include <arpa/inet.h>
 #include <assert.h>
+#include <netinet/in.h>
 #include <poll.h>
 #include <pthread.h>
 #include <sys/socket.h>
+#include <sys/types.h>
 #include <sys/un.h>
 #include <unistd.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
 
 #include "../hf_defs.h"
 #define HF_IMPLEMENTATION
@@ -43,8 +42,7 @@ static int _get_listener_inet() {
     exit(1);
   }
 
-  if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR,
-                 &opt, sizeof(opt)) == -1) {
+  if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
     perror("setsockopt");
     close(fd);
     exit(1);
@@ -106,8 +104,7 @@ static int _get_listener_unix() {
 void server_init(ServerCtx *sctx) {
 
   /* listener init */
-  sctx->pfds[0] =
-      (struct pollfd){.fd = _get_listener_inet(), .events = POLLIN, .revents = 0};
+  sctx->pfds[0] = (struct pollfd){.fd = _get_listener_inet(), .events = POLLIN, .revents = 0};
 
   for (int i = 0; i < UNOT_MAX_CONNECTIONS; i++) {
     sctx->pfds[i + 1].fd = -1;
@@ -296,8 +293,7 @@ void server_update_notifications(ServerCtx *sctx) {
     case UNOT_NEED_UPDATE:
 
       if (needs_reposition) {
-        nh_calculate_position(sctx->display, &sctx->config, nprev,
-                                      ncurr);
+        nh_calculate_position(sctx->display, &sctx->config, nprev, ncurr);
         notification_move(sctx->display, ncurr);
       }
 

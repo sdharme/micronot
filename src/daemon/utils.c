@@ -52,8 +52,7 @@ bool utils_parse_dbl(const char *str, double *res) {
   return true;
 }
 
-XftColor *utils_allocate_color(Display *dpy, unsigned long color,
-                               XftColor *res) {
+XftColor *utils_allocate_color(Display *dpy, unsigned long color, XftColor *res) {
 
   XRenderColor xrcolor = {.red = ((color >> 16) & 0xff) * 257,
                           .green = ((color >> 8) & 0xff) * 257,
@@ -65,15 +64,13 @@ XftColor *utils_allocate_color(Display *dpy, unsigned long color,
   if (!res)
     res = malloc(sizeof(XftColor));
 
-  XftColorAllocValue(dpy, DefaultVisual(dpy, scr_nbr),
-                     DefaultColormap(dpy, scr_nbr), &xrcolor, res);
+  XftColorAllocValue(dpy, DefaultVisual(dpy, scr_nbr), DefaultColormap(dpy, scr_nbr), &xrcolor, res);
 
   return res;
 }
 
 void utils_deallocate_color(Display *dpy, XftColor *color) {
 
-  XftColorFree(dpy, DefaultVisual(dpy, DefaultScreen(dpy)),
-               DefaultColormap(dpy, DefaultScreen(dpy)), color);
+  XftColorFree(dpy, DefaultVisual(dpy, DefaultScreen(dpy)), DefaultColormap(dpy, DefaultScreen(dpy)), color);
   free(color);
 }

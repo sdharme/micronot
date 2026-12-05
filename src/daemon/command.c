@@ -8,8 +8,8 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
 
   if (hf_message_has_field_indicator(msg)) {
     indicator_free_str(sctx->display, &target->ind);
-    if (!indicator_init_str(sctx->display, &sctx->config, &sctx->indicators,
-                            &target->ind, hf_message_get_field_indicator(msg)))
+    if (!indicator_init_str(sctx->display, &sctx->config, &sctx->indicators, &target->ind,
+                            hf_message_get_field_indicator(msg)))
       return false;
   }
 
@@ -24,8 +24,7 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
       XftFontClose(sctx->display, target->txt_font);
 
     target->txt_font =
-        XftFontOpenName(sctx->display, DefaultScreen(sctx->display),
-                        hf_message_get_field_text_font(msg));
+        XftFontOpenName(sctx->display, DefaultScreen(sctx->display), hf_message_get_field_text_font(msg));
 
     target->custom_txt_font = true;
   }
@@ -35,8 +34,7 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
     if (target->custom_txt_color)
       utils_deallocate_color(sctx->display, target->txt_color);
 
-    target->txt_color = utils_allocate_color(
-        sctx->display, hf_message_get_field_text_fg(msg), NULL);
+    target->txt_color = utils_allocate_color(sctx->display, hf_message_get_field_text_fg(msg), NULL);
 
     target->custom_txt_color = true;
   }
@@ -46,8 +44,7 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
     if (target->ind.custom_color)
       utils_deallocate_color(sctx->display, target->ind.color);
 
-    target->ind.color = utils_allocate_color(
-        sctx->display, hf_message_get_field_indicator_fg(msg), NULL);
+    target->ind.color = utils_allocate_color(sctx->display, hf_message_get_field_indicator_fg(msg), NULL);
 
     target->ind.custom_color = true;
   }
@@ -61,8 +58,7 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
   return true;
 }
 
-static NotificationNode *_create_notification_node(ServerCtx *sctx,
-                                                   ClientID cid) {
+static NotificationNode *_create_notification_node(ServerCtx *sctx, ClientID cid) {
 
   NotificationNode *node = calloc(1, sizeof(NotificationNode));
   assert(node && "_create_notification_node: malloc failed");
@@ -82,8 +78,7 @@ static NotificationNode *_create_notification_node(ServerCtx *sctx,
 
 static void _delete_notification_node(NotificationNode *node) { free(node); }
 
-static void _handle_command_notify(ServerCtx *sctx, ClientID cid,
-                                   hf_message *msg) {
+static void _handle_command_notify(ServerCtx *sctx, ClientID cid, hf_message *msg) {
 
   if (!hf_message_mask_has_all(msg, UNOT_F_TEXT)) {
     hf_message_set_header(msg, UNOT_H_ERROR);
@@ -126,8 +121,7 @@ void _handle_command_modify(ServerCtx *sctx, ClientID cid, hf_message *msg) {
 
   pthread_mutex_lock(&sctx->nlist_lock);
 
-  if ((node = nlist_find(&sctx->open, &prev, id)) &&
-      node->notification.cid == cid) {
+  if ((node = nlist_find(&sctx->open, &prev, id)) && node->notification.cid == cid) {
 
     // Found in open list
     Notification *not = &node->notification;
@@ -144,8 +138,7 @@ void _handle_command_modify(ServerCtx *sctx, ClientID cid, hf_message *msg) {
     not->state = UNOT_NEED_REDRAW;
   }
 
-  else if ((node = nlist_find(&sctx->wait, &prev, id)) &&
-           node->notification.cid == cid) {
+  else if ((node = nlist_find(&sctx->wait, &prev, id)) && node->notification.cid == cid) {
 
     // Found in wait list
     Notification *not = &node->notification;
@@ -184,8 +177,7 @@ void _handle_command_debug(ServerCtx *sctx, hf_message *msg) {
 
   const char *row_header = "  %-6s | %-30s | %-10s | %s\n";
   const char *row_values = "  %-6s | %-30s | %-10lu | %s\n";
-  const char *sep =
-      "  -------+--------------------------------+------------+-----------\n";
+  const char *sep = "  -------+--------------------------------+------------+-----------\n";
 
   fprintf(stderr, "[unotd:server]: DEBUG:\n");
 
@@ -200,8 +192,7 @@ void _handle_command_debug(ServerCtx *sctx, hf_message *msg) {
     while (curr != NULL) {
       open_count++;
       Notification *n = &curr->notification;
-      fprintf(stderr, row_values, "[OPEN]", n->txt, n->cid,
-              n->is_persistent ? "*" : " ");
+      fprintf(stderr, row_values, "[OPEN]", n->txt, n->cid, n->is_persistent ? "*" : " ");
       curr = curr->next;
     }
 
@@ -213,16 +204,14 @@ void _handle_command_debug(ServerCtx *sctx, hf_message *msg) {
     while (curr != NULL) {
       wait_count++;
       Notification *n = &curr->notification;
-      fprintf(stderr, row_values, "[WAIT]", n->txt, n->cid,
-              n->is_persistent ? "*" : " ");
+      fprintf(stderr, row_values, "[WAIT]", n->txt, n->cid, n->is_persistent ? "*" : " ");
       curr = curr->next;
     }
 
     fprintf(stderr, "%s", sep);
   }
 
-  fprintf(stderr, "\n  Open count: %d\n  Wait count: %d\n\n", open_count,
-          wait_count);
+  fprintf(stderr, "\n  Open count: %d\n  Wait count: %d\n\n", open_count, wait_count);
 
   pthread_mutex_unlock(&sctx->nlist_lock);
 

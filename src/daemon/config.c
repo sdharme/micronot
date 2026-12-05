@@ -4,8 +4,8 @@
 #include "utils.h"
 
 // color handlers
-bool xini_user_parse_color(xini_user_color *dest, const char *src,
-                           bool reparse) {
+bool xini_user_parse_color(xini_user_color *dest, const char *src, bool reparse) {
+
   // color string: #RRGGBB
 
   (void)reparse;
@@ -20,6 +20,7 @@ bool xini_user_parse_color(xini_user_color *dest, const char *src,
 }
 
 void xini_user_print_color(FILE *file, xini_user_color value) {
+
   (void)file;
   (void)value;
   assert(0 && "Not implemented");
@@ -44,14 +45,9 @@ bool xini_indicators_entry_handler(xini_context *ctx) {
 
   if (sctx->indicators.count >= sctx->indicators.capacity) {
 
-    sctx->indicators.capacity =
-        sctx->indicators.capacity == 0 ? 10 : sctx->indicators.capacity * 2;
-
-    sctx->indicators.items = realloc(
-        sctx->indicators.items, sctx->indicators.capacity * sizeof(char *));
-
-    assert(sctx->indicators.items &&
-           "xini_indicators_entry_handler: failed reallocating");
+    sctx->indicators.capacity = sctx->indicators.capacity == 0 ? 10 : sctx->indicators.capacity * 2;
+    sctx->indicators.items = realloc(sctx->indicators.items, sctx->indicators.capacity * sizeof(char *));
+    assert(sctx->indicators.items && "xini_indicators_entry_handler: failed reallocating");
   }
 
   size_t name_len = strlen(key) + 1;
@@ -59,8 +55,7 @@ bool xini_indicators_entry_handler(xini_context *ctx) {
   size_t idx = sctx->indicators.count;
   sctx->indicators.items[idx] = malloc(name_len + istr_len);
 
-  assert(sctx->indicators.items[idx] &&
-         "xini_indicators_entry_handler: malloc failed");
+  assert(sctx->indicators.items[idx] && "xini_indicators_entry_handler: malloc failed");
 
   memcpy(sctx->indicators.items[idx], key, name_len);
   memcpy(sctx->indicators.items[idx] + name_len, value, istr_len);

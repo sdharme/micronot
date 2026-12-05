@@ -46,8 +46,7 @@ typedef struct _Notification {
 
 typedef Window NotificationID;
 
-void notification_open(Display *dpy, Config *config,
-                       Notification *notification);
+void notification_open(Display *dpy, Config *config, Notification *notification);
 void notification_map(Display *dpy, Notification *notification);
 void notification_draw(Display *dpy, Notification *notification);
 void notification_move(Display *dpy, Notification *notification);

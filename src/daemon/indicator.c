@@ -39,8 +39,7 @@ bool indicator_validate_name_str(const char *str) {
   return true;
 }
 
-const char *indicator_resolve_name(Config *config, ConfigIndicators *indicators,
-                                   const char *name_str, const char **hints) {
+const char *indicator_resolve_name(ConfigIndicators *indicators, const char *name_str, const char **hints) {
 
   assert(name_str && "indicator_resolve_name: name_str");
   assert(config && "indicator_resolve_name: config");
@@ -53,8 +52,7 @@ const char *indicator_resolve_name(Config *config, ConfigIndicators *indicators,
 
   for (size_t i = 0; i < indicators->count; i++) {
     const char *indicator_name = indicators->items[i];
-    if (strncmp(indicator_name, name_beg, name_len) == 0 &&
-        indicator_name[name_len] == '\0') {
+    if (strncmp(indicator_name, name_beg, name_len) == 0 && indicator_name[name_len] == '\0') {
       return indicator_name + name_len + 1;
     }
   }
@@ -62,9 +60,7 @@ const char *indicator_resolve_name(Config *config, ConfigIndicators *indicators,
   return NULL;
 }
 
-bool indicator_init_str(Display *dpy, Config *config,
-                        ConfigIndicators *indicators, Indicator *ind,
-                        const char *str) {
+bool indicator_init_str(Display *dpy, Config *config, ConfigIndicators *indicators, Indicator *ind, const char *str) {
 
   const char *hints = NULL;
 
@@ -74,7 +70,7 @@ bool indicator_init_str(Display *dpy, Config *config,
   }
 
   else if (indicator_validate_name_str(str)) {
-    ind->str = indicator_resolve_name(config, indicators, str, &hints);
+    ind->str = indicator_resolve_name(indicators, str, &hints);
     if (!ind->str)
       return false;
     ind->custom_string = false;

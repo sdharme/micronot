@@ -18,18 +18,14 @@ int main() {
   xini_context xc = xini_context_init("../unotrc", &sctx);
   xini_config_init(&sctx.config);
   if (!xini_config_parse(&xc, &sctx.config)) {
-    fprintf(stderr, "[unotd:config] ERROR: error while parsing '%s'\n",
-            xc.filepath);
+    fprintf(stderr, "[unotd:config] ERROR: error while parsing '%s'\n", xc.filepath);
     exit(1);
   }
 
-  sctx.txt_font = XftFontOpenName(sctx.display, DefaultScreen(sctx.display),
-                                  sctx.config.global.font);
+  sctx.txt_font = XftFontOpenName(sctx.display, DefaultScreen(sctx.display), sctx.config.global.font);
 
-  utils_allocate_color(sctx.display, sctx.config.global.text_color,
-                       &sctx.txt_color);
-  utils_allocate_color(sctx.display, sctx.config.global.indicator_color,
-                       &sctx.ind_color);
+  utils_allocate_color(sctx.display, sctx.config.global.text_color, &sctx.txt_color);
+  utils_allocate_color(sctx.display, sctx.config.global.indicator_color, &sctx.ind_color);
 
   server_init(&sctx);
 

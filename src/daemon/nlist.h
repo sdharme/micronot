@@ -23,6 +23,6 @@ NotificationNode *nlist_unlink(NotificationList *list, NotificationNode *prev);
 
 void nlist_remove(NotificationList *list, NotificationNode *prev);
 
-NotificationNode *nlist_find(NotificationList *list, NotificationNode **prev,
-                             NotificationID id);
+NotificationNode *nlist_find(NotificationList *list, NotificationNode **prev, NotificationID id);
+
 #endif

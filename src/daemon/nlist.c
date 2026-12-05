@@ -62,8 +62,7 @@ void nlist_remove(NotificationList *list, NotificationNode *prev) {
   free(target);
 }
 
-NotificationNode *nlist_find(NotificationList *list, NotificationNode **prev,
-                             NotificationID id) {
+NotificationNode *nlist_find(NotificationList *list, NotificationNode **prev, NotificationID id) {
 
   assert("nlist_find: list is NULL");
 
