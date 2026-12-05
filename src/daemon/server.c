@@ -32,7 +32,7 @@ void *server_handle(void *arg) {
   return NULL;
 }
 
-static int _get_listener_ip() {
+static int _get_listener_inet() {
 
   int fd;
   int opt = 1;
@@ -72,7 +72,7 @@ static int _get_listener_ip() {
   return fd;
 }
 
-static int _get_listener() {
+static int _get_listener_unix() {
 
   int fd;
   struct sockaddr_un addr;
@@ -105,8 +105,9 @@ static int _get_listener() {
 
 void server_init(ServerCtx *sctx) {
 
+  /* listener init */
   sctx->pfds[0] =
-      (struct pollfd){.fd = _get_listener_ip(), .events = POLLIN, .revents = 0};
+      (struct pollfd){.fd = _get_listener_inet(), .events = POLLIN, .revents = 0};
 
   for (int i = 0; i < UNOT_MAX_CONNECTIONS; i++) {
     sctx->pfds[i + 1].fd = -1;
