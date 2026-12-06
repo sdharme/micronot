@@ -235,6 +235,6 @@ void command_handle(ServerCtx *sctx, ClientID cid, hf_message *msg) {
     break;
 
   default:
-    assert(0 && "unknown header");
+    hf_message_set_header(msg, UNOT_H_ERROR);
   }
 }
