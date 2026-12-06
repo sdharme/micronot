@@ -154,10 +154,10 @@ static void _close_connection(ServerCtx *sctx, int idx) {
 
   ClientID cid = sctx->clients[idx - 1].id;
 
+  pthread_mutex_lock(&sctx->nlist_lock);
+
   NotificationNode *curr = sctx->wait.head;
   NotificationNode *prev = NULL;
-
-  pthread_mutex_lock(&sctx->nlist_lock);
 
   while (curr) {
 
