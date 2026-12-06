@@ -276,6 +276,21 @@ void xini_config_free(xini_config *cfg);
   (XINI__GET_SECTION_MASK((cfg), section) &                                    \
    XINI__GET_ENTRY_FLAG(section, entry))
 
+// utility //
+// ======= //
+
+// Duplicates string s upto n characters; pass n < 0 to duplicate the whole
+// string. Returns NULL on failure. Must be freed by user.
+static inline char *xini_strdup(const char *s, int n) {
+  n = n < 0 ? (int)strlen(s) : n;
+  char *p = (char *)malloc(n + 1);
+  if (p) {
+    memcpy(p, s, n);
+    p[n] = '\0';
+  }
+  return p;
+}
+
 // handlers //
 // ======== //
 
@@ -354,12 +369,6 @@ static inline void xini__error(const xini_context *ctx, const char *fmt, ...) {
   fputc('\n', stderr);
 }
 
-static inline char *xini__strdup(const char *s) {
-  size_t n = strlen(s) + 1;
-  char *p = (char *)malloc(n);
-  return (char *)(p ? memcpy(p, s, n) : NULL);
-}
-
 xini_context xini_context_init(const char *filepath, void *userdata) {
   return (xini_context){.filepath = filepath,
                         .userdata = userdata,
@@ -388,7 +397,7 @@ static inline bool xini__parse_str(xini_str *dest, const char *src,
   if (reparse)
     xini__free_str(dest);
 
-  *dest = xini__strdup(src);
+  *dest = xini_strdup(src, -1);
   if (!*dest)
     return false;
   else
@@ -790,7 +799,8 @@ void xini_config_free(xini_config *cfg) {
  *                      Simplified print handler
  *   0.3.0 (2026-06-21) Fixed memory leak in xini_config_parse(...)
  *                      Reworked parse handler to fix memory leaks on reparsing
- *   0.3.1 (2026-06-23) Bug fixes
+ *   0.3.1 (2026-06-23) Minor bug fixes
+ *         (2026-12-06) Expose utility function: xini_strdup
  *
  */
 
