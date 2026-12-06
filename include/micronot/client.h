@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define UNOT_DEFAULT_SOCKET "/var/run/unot/unot.sock"
+#define UNOT_DEFAULT_SOCKET "/tmp/unot.sock"
 
 typedef struct {
   uint64_t _opaque[9];

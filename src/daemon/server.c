@@ -31,7 +31,7 @@ void *server_handle(void *arg) {
   return NULL;
 }
 
-static int _get_listener_inet() {
+static int _get_listener_inet(const char *host, uint16_t port) {
 
   int fd;
   int opt = 1;
@@ -50,10 +50,9 @@ static int _get_listener_inet() {
 
   memset(&addr, 0, sizeof(addr));
   addr.sin_family = AF_INET;
-  addr.sin_port = htons(8080);
 
-  /* LOCALHOST ONLY */
-  addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+  addr.sin_addr.s_addr = inet_addr(host);
+  addr.sin_port = htons(port);
 
   if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) == -1) {
     perror("bind");
@@ -70,7 +69,7 @@ static int _get_listener_inet() {
   return fd;
 }
 
-static int _get_listener_unix() {
+static int _get_listener_unix(const char *path) {
 
   int fd;
   struct sockaddr_un addr;
@@ -80,11 +79,11 @@ static int _get_listener_unix() {
     exit(1);
   }
 
-  unlink(UNOT_SOCK_PATH);
+  unlink(path);
 
   memset(&addr, 0, sizeof(struct sockaddr_un));
   addr.sun_family = AF_UNIX;
-  strncpy(addr.sun_path, UNOT_SOCK_PATH, sizeof(addr.sun_path) - 1);
+  strncpy(addr.sun_path, path, sizeof(addr.sun_path) - 1);
 
   if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) == -1) {
     perror("bind");
@@ -104,7 +103,11 @@ static int _get_listener_unix() {
 void server_init(ServerCtx *sctx) {
 
   /* listener init */
-  sctx->pfds[0] = (struct pollfd){.fd = _get_listener_inet(), .events = POLLIN, .revents = 0};
+  const char *addr = sctx->config.global.bind_to_address.address;
+  uint16_t port = sctx->config.global.bind_to_address.port;
+  int listener = (addr[0] == '/' ? _get_listener_unix(addr) : _get_listener_inet(addr, port));
+
+  sctx->pfds[0] = (struct pollfd){.fd = listener, .events = POLLIN, .revents = 0};
 
   for (int i = 0; i < UNOT_MAX_CONNECTIONS; i++) {
     sctx->pfds[i + 1].fd = -1;

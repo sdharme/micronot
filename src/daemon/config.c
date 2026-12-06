@@ -28,6 +28,33 @@ void xini_user_print_color(FILE *file, xini_user_color value) {
 
 void xini_user_free_color(xini_user_color *s) { (void)s; }
 
+// address handlers
+bool xini_user_parse_address(xini_user_address *dest, const char *src, bool reparse) {
+
+  if (reparse)
+    free((void *)dest->address);
+
+  // UNIX domain socket path (/path/to/sock)
+  if (src[0] == '/')
+    return (dest->address = xini_strdup(src, -1));
+
+  // INET socket address (address:port)
+  const char *colon = strchr(src, ':');
+  if (colon && colon != src && colon - src <= 15 && colon[1] && utils_parse_u16(colon + 1, &dest->port, 10))
+    return (dest->address = xini_strdup(src, colon - src));
+
+  return false;
+}
+
+void xini_user_print_address(FILE *file, xini_user_address value) {
+
+  (void)file;
+  (void)value;
+  assert(0 && "Not implemented");
+}
+
+void xini_user_free_address(xini_user_address *s) { xini__free_str(&s->address); }
+
 // indicators handler
 bool xini_indicators_entry_handler(xini_context *ctx) {
 

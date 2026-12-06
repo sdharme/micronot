@@ -9,7 +9,14 @@
   XINI_ENUM_VAL(UNOT_ORIGIN_BOTTOM_RIGHT, "bottom-right")                                                              \
   XINI_ENUM_VAL(UNOT_ORIGIN_BOTTOM_LEFT, "bottom-left")
 
-#define XINI_USER_TYPES XINI_USER_TYPE(unsigned long, color)
+#define XINI_USER_TYPES                                                                                                \
+  XINI_USER_TYPE(unsigned long, color)                                                                                 \
+  XINI_USER_TYPE(                                                                                                      \
+      struct {                                                                                                         \
+        const char *address;                                                                                           \
+        uint16_t port;                                                                                                 \
+      },                                                                                                               \
+      address)
 
 #define XINI_SECTIONS                                                                                                  \
   XINI_STATIC_SECTION(global, GLOBAL_ENTRIES)                                                                          \
@@ -30,7 +37,8 @@
   XINI_ENTRY(S, xini_user_color, bg_color, 0x000000)                                                                   \
   XINI_ENTRY(S, xini_user_color, text_color, 0xFFFFFF)                                                                 \
   XINI_ENTRY(S, xini_user_color, indicator_color, 0xFFFFFF)                                                            \
-  XINI_ENTRY(S, xini_user_color, border_color, 0xFFFFFF)
+  XINI_ENTRY(S, xini_user_color, border_color, 0xFFFFFF)                                                               \
+  XINI_ENTRY(S, xini_user_address, bind_to_address, ((xini_user_address){"/tmp/unot.sock", 0}))
 
 #include <xini.h>
 
