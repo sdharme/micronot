@@ -63,41 +63,52 @@ const char *indicator_resolve_name(ConfigIndicators *indicators, const char *nam
 bool indicator_init_str(Display *dpy, ConfigIndicators *indicators, Indicator *ind, const char *str, double size) {
 
   const char *hints = NULL;
+  FcCharSet *charset = NULL;
+  FcPattern *pattern = NULL, *matched_pattern = NULL;
+
+  char *cust_str = NULL;
+  const char *s;
+  bool custom;
 
   if (indicator_validate_cust_str(str)) {
-    ind->str = strdup(str);
-    ind->custom_string = true;
+    cust_str = strdup(str);
+    if (!cust_str)
+      goto fail;
+    s = cust_str;
+    custom = true;
   }
 
   else if (indicator_validate_name_str(str)) {
-    ind->str = indicator_resolve_name(indicators, str, &hints);
-    if (!ind->str)
-      return false;
-    ind->custom_string = false;
+    s = indicator_resolve_name(indicators, str, &hints);
+    if (!s)
+      goto fail;
+    custom = false;
   }
 
   else
-    return false;
+    goto fail;
 
-  FcCharSet *charset = FcCharSetCreate();
-  FcPattern *pattern, *matched_pattern;
+  const char delim = *s;
+  const char *p = s + 1;
+  uint16_t frames = 0;
 
-  const char delim = *ind->str;
-  const char *p = ind->str + 1;
-  ind->frame_count = 0;
+  charset = FcCharSetCreate();
+  if (!charset)
+    goto fail;
 
   while (1) {
 
     wchar_t wc;
     int n = mbtowc(&wc, p, MB_CUR_MAX);
-    assert(n > 0 && "indicator_init: mbtowc() failed");
+    if (n <= 0)
+      goto fail;
 
     FcCharSetAddChar(charset, (FcChar32)wc);
     p += n;
 
     if (*p == delim) {
       p++;
-      ind->frame_count++;
+      frames++;
       if (strchr(p, delim) == NULL)
         break;
     }
@@ -107,7 +118,8 @@ bool indicator_init_str(Display *dpy, ConfigIndicators *indicators, Indicator *i
     hints = p;
 
   pattern = FcNameParse((FcChar8 *)hints);
-  assert(pattern && "FcNameParse failed");
+  if (!pattern)
+    goto fail;
 
   // Turns out FcNameParse doesn't support custom
   // fields, so you can't really have ":fps=4" in
@@ -121,7 +133,6 @@ bool indicator_init_str(Display *dpy, ConfigIndicators *indicators, Indicator *i
 
   double dpi = 0;
   FcPatternGetDouble(pattern, FC_DPI, 0, &dpi);
-  ind->ms_per_frame = CLAMP(dpi, 150, 60 * 1000);
   FcPatternDel(pattern, FC_DPI);
 
   double temp = 0;
@@ -134,18 +145,34 @@ bool indicator_init_str(Display *dpy, ConfigIndicators *indicators, Indicator *i
 
   FcResult result;
   matched_pattern = FcFontMatch(NULL, pattern, &result);
-  assert(result == FcResultMatch && "indicator_init: failed matching font");
+  if (result != FcResultMatch)
+    goto fail;
 
-  ind->font = XftFontOpenPattern(dpy, matched_pattern);
-  assert(ind->font && "indicator_init: couldn't open font");
+  XftFont *font = XftFontOpenPattern(dpy, matched_pattern);
+  if (!font)
+    goto fail;
 
-  ind->frame = ind->str + 1;
+  ind->str = s;
+  ind->font = font;
+  ind->frame = s + 1;
+  ind->frame_count = frames;
+  ind->custom_string = custom;
+  ind->ms_per_frame = CLAMP(dpi, 150, 60 * 1000);
   ind->frame_size = (size_t)(strchr(ind->frame, delim) - ind->frame);
 
   FcCharSetDestroy(charset);
   FcPatternDestroy(pattern);
 
   return true;
+
+fail:
+
+  free(cust_str);
+  FcCharSetDestroy(charset);
+  FcPatternDestroy(pattern);
+  FcPatternDestroy(matched_pattern);
+
+  return false;
 }
 
 void indicator_free_str(Display *dpy, Indicator *ind) {
@@ -155,6 +182,10 @@ void indicator_free_str(Display *dpy, Indicator *ind) {
 
   if (ind->custom_string)
     free((void *)ind->str);
+
+  ind->font = NULL;
+  ind->str = NULL;
+  ind->custom_string = false;
 }
 
 void indicator_step_frame(Indicator *ind) {

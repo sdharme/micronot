@@ -7,13 +7,18 @@
 bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
 
   if (hf_message_has_field_indicator(msg)) {
-    indicator_free_str(sctx->display, &target->ind);
-    if (!indicator_init_str(sctx->display, &sctx->indicators, &target->ind, hf_message_get_field_indicator(msg),
-                            sctx->config.global.indicator_size))
+
+    Indicator old = target->ind;
+    const char *str = hf_message_get_field_indicator(msg);
+
+    if (!indicator_init_str(sctx->display, &sctx->indicators, &target->ind, str, sctx->config.global.indicator_size))
       return false;
+
+    indicator_free_str(sctx->display, &old);
   }
 
   if (hf_message_has_field_text(msg)) {
+
     free(target->txt);
     target->txt = strdup(hf_message_get_field_text(msg));
   }
@@ -23,9 +28,8 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
     if (target->custom_txt_font)
       XftFontClose(sctx->display, target->txt_font);
 
-    target->txt_font =
-        XftFontOpenName(sctx->display, DefaultScreen(sctx->display), hf_message_get_field_text_font(msg));
-
+    int screen = DefaultScreen(sctx->display);
+    target->txt_font = XftFontOpenName(sctx->display, screen, hf_message_get_field_text_font(msg));
     target->custom_txt_font = true;
   }
 
@@ -35,7 +39,6 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
       utils_deallocate_color(sctx->display, target->txt_color);
 
     target->txt_color = utils_allocate_color(sctx->display, hf_message_get_field_text_fg(msg), NULL);
-
     target->custom_txt_color = true;
   }
 
@@ -45,7 +48,6 @@ bool _inject_from_msg(Notification *target, ServerCtx *sctx, hf_message *msg) {
       utils_deallocate_color(sctx->display, target->ind.color);
 
     target->ind.color = utils_allocate_color(sctx->display, hf_message_get_field_indicator_fg(msg), NULL);
-
     target->ind.custom_color = true;
   }
 
