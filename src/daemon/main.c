@@ -12,7 +12,7 @@ int main() {
   pthread_cond_init(&sctx.nlist_empty, NULL);
   pthread_cond_init(&sctx.notif_open, NULL);
 
-  setlocale(LC_ALL, "en_US.utf8");
+  setlocale(LC_ALL, "");
   sctx.display = XOpenDisplay(NULL);
 
   xini_context xc = xini_context_init("../unotrc", &sctx);
