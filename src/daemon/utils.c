@@ -6,7 +6,6 @@
 bool utils_parse_ul(const char *str, unsigned long *res, int base) {
 
   assert(str && *str && "utils_parse_ul: str is NULL or empty");
-  assert(res && "utils_parse_ul: res is NULL");
 
   char *endptr = NULL;
   errno = 0;
@@ -16,13 +15,13 @@ bool utils_parse_ul(const char *str, unsigned long *res, int base) {
   if (errno == ERANGE || *endptr != '\0')
     return false;
 
-  *res = val;
+  if (res)
+    *res = val;
+
   return true;
 }
 
 bool utils_parse_u16(const char *str, uint16_t *res, int base) {
-
-  assert(res && "utils_parse_u16: res is NULL");
 
   unsigned long val;
   if (!utils_parse_ul(str, &val, base))
@@ -31,14 +30,15 @@ bool utils_parse_u16(const char *str, uint16_t *res, int base) {
   if (val > UINT16_MAX)
     return false;
 
-  *res = (uint16_t)val;
+  if (res)
+    *res = (uint16_t)val;
+
   return true;
 }
 
 bool utils_parse_dbl(const char *str, double *res) {
 
   assert(str && *str && "utils_parse_ul: str is NULL or empty");
-  assert(res && "utils_parse_ul: res is NULL");
 
   char *endptr = NULL;
   errno = 0;
@@ -48,7 +48,9 @@ bool utils_parse_dbl(const char *str, double *res) {
   if (errno == ERANGE || *endptr != '\0')
     return false;
 
-  *res = val;
+  if (res)
+    *res = val;
+
   return true;
 }
 
