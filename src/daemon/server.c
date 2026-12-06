@@ -20,7 +20,7 @@ void *server_handle(void *arg) {
 
   while (1) {
 
-    if (!hf_poll_sync(sctx->pfds, UNOT_MAX_CONNECTIONS)) {
+    if (!hf_poll_sync(sctx->pfds, 1 + UNOT_MAX_CONNECTIONS)) {
       perror("poll");
       exit(1);
     }
@@ -109,16 +109,15 @@ void server_init(ServerCtx *sctx) {
 
   sctx->pfds[0] = (struct pollfd){.fd = listener, .events = POLLIN, .revents = 0};
 
-  for (int i = 0; i < UNOT_MAX_CONNECTIONS; i++) {
-    sctx->pfds[i + 1].fd = -1;
-  }
+  for (int i = 1; i <= UNOT_MAX_CONNECTIONS; i++)
+    sctx->pfds[i].fd = -1;
 
   sctx->next_client_id = 1;
 }
 
 static bool _alloc_connection(ServerCtx *sctx, int fd) {
 
-  for (int i = 1; i < UNOT_MAX_CONNECTIONS; i++) {
+  for (int i = 1; i <= UNOT_MAX_CONNECTIONS; i++) {
     if (sctx->pfds[i].fd == -1) {
       sctx->pfds[i] = (struct pollfd){.fd = fd, .events = POLLIN, .revents = 0};
       Client *ct = &sctx->clients[i - 1];
